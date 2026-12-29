@@ -29,8 +29,9 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const ENTRY = 'Button & Broom (best-curling-game-20261228-2125)';
 
-console.log('Button & Broom: handing in game/ + screenshots/ and writing dossier.json');
+console.log(`${ENTRY}: handing in game/ + screenshots/ and writing dossier.json to ${out}`);
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
@@ -48,10 +49,11 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 try {
-  writeFileSync(
-    join(out, 'dossier.json'),
-    buildDossier(out, caps),
-  );
+  const dossier = buildDossier(out, caps);
+  writeFileSync(join(out, 'dossier.json'), dossier);
+  // Total bytes include the base64 screenshots; caps.text_max_bytes bounds only the text portion.
+  const bytes = Buffer.byteLength(dossier).toLocaleString('en-US');
+  console.log(`${ENTRY}: dossier.json written (${bytes} bytes incl. screenshots)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
